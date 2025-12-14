@@ -1,0 +1,1243 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Travel Pack Advisor</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <script src="https://unpkg.com/vue@3.4.38/dist/vue.global.prod.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: url('bg1.png') center/cover no-repeat fixed;
+      min-height: 100vh;
+      padding-top: 80px;
+      color: #000;
+      /* Smooth transitions both ways */
+      transition: background 0.5s ease, color 0.5s ease;
+    }
+
+    /* Fixed Navbar */
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.25);
+      backdrop-filter: blur(15px) saturate(180%);
+      -webkit-backdrop-filter: blur(15px) saturate(180%);
+      padding: 1rem 2rem;
+      box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+      z-index: 1000;
+      transition: background 0.5s ease;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #000;
+    }
+
+    .logo img {
+      width: 30px;
+      height: 30px;
+    }
+
+    .nav-buttons {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+    }
+
+    .nav-buttons button, .home-btn {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      padding: 0.6rem 1.2rem;
+      font-weight: 600;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .home-btn {
+      padding: 0.6rem;
+      font-size: 1.5rem;
+    }
+
+    .nav-buttons button:hover, .home-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    /* Glass Effect */
+    .glass {
+      background: rgba(255, 255, 255, 0.3);
+      backdrop-filter: blur(12px) saturate(180%);
+      -webkit-backdrop-filter: blur(12px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+      border-radius: 20px;
+      padding: 2rem;
+      margin-bottom: 2rem;
+      color: #000;
+      transition: background 0.5s ease, color 0.5s ease, border-color 0.5s ease, box-shadow 0.5s ease;
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* CHANGE 6: Destination label bigger + purple */
+    label {
+      font-weight: 700;
+      font-size: 1.6rem;
+      margin-bottom: 0.7rem;
+      display: block;
+      color: #764ba2;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 12px 16px;
+      border: 2px solid rgba(0,0,0,0.1);
+      border-radius: 10px;
+      font-size: 1rem;
+      margin-bottom: 1rem;
+      background: rgba(255,255,255,0.6);
+      color: #000;
+      transition: background 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: #764ba2;
+      box-shadow: 0 0 5px rgba(118,75,162,0.4);
+    }
+
+    button.submit-btn {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+    }
+
+    button.submit-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(102,126,234,0.6);
+    }
+
+    .add-favorite-btn {
+      margin-top: 1rem;
+      background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+    }
+
+    .city-header {
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: #000;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: color 0.5s ease;
+    }
+
+    /* Weather Cards */
+    .weather-card {
+      background: rgba(30, 40, 80, 0.8);
+      backdrop-filter: blur(20px);
+      border-radius: 20px;
+      padding: 1.5rem;
+      color: white;
+      margin-bottom: 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: relative;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+      cursor: pointer;
+      transition: transform 0.2s ease, background 0.5s ease, color 0.5s ease;
+    }
+
+    .weather-card:hover {
+      transform: translateY(-3px);
+    }
+
+    .weather-card .remove-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: rgba(255, 255, 255, 0.2);
+      border: none;
+      border-radius: 50%;
+      width: 30px;
+      height: 30px;
+      color: white;
+      cursor: pointer;
+      font-size: 1.2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s ease;
+    }
+
+    .weather-card .remove-btn:hover {
+      background: rgba(255, 255, 255, 0.3);
+    }
+
+    .weather-card-left {
+      flex: 1;
+    }
+
+    .weather-card-city {
+      font-size: 1.8rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+
+    .weather-card-date {
+      font-size: 0.9rem;
+      opacity: 0.8;
+      margin-bottom: 0.5rem;
+    }
+
+    .weather-card-condition {
+      font-size: 1.1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .weather-card-right {
+      text-align: right;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+    }
+
+    .weather-card-temp {
+      font-size: 3rem;
+      font-weight: 300;
+      line-height: 1;
+    }
+
+    /* CHANGE 3: Badge directly under temp, like summary, with same colored pill */
+    .weather-card-badge {
+      margin-top: 8px;
+    }
+
+    .weather-card-category {
+      font-size: 0.9rem;
+      opacity: 0.9;
+    }
+
+    /* COMBINED META + WEATHER SUMMARY BOX */
+    .combined-summary-box {
+      background: rgba(255, 255, 255, 0.3);
+      backdrop-filter: blur(12px) saturate(180%);
+      -webkit-backdrop-filter: blur(12px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+      border-radius: 20px;
+      padding: 0;
+      margin-bottom: 2rem;
+      overflow: hidden;
+      transition: background 0.5s ease, color 0.5s ease, border-color 0.5s ease;
+    }
+
+    .meta-section {
+      padding: 1.5rem 2rem;
+      display: flex;
+      gap: 2rem;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: 1.1rem;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+    }
+
+    .meta-section span {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .meta-section span strong {
+      color: #764ba2;
+      transition: color 0.5s ease;
+    }
+
+    .weather-summary-section {
+      padding: 1.5rem 2rem;
+    }
+
+    .weather-summary-section h3 {
+      color: #764ba2;
+      margin-bottom: 1rem;
+      font-size: 1.3rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: color 0.5s ease;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      color: #000;
+      transition: color 0.5s ease;
+    }
+
+    thead {
+      background: rgba(102,126,234,0.2);
+      color: #000;
+    }
+
+    th, td {
+      padding: 12px;
+      border-bottom: 1px solid rgba(0,0,0,0.1);
+      text-align: left;
+    }
+
+    tbody tr:hover {
+      background: rgba(0,0,0,0.05);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      color: white;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .badge.cold {
+      background: #2196f3;
+    }
+
+    .badge.mild {
+      background: orange;
+    }
+
+    .badge.hot {
+      background: rgb(255, 47, 0);
+    }
+
+    .loading-spinner {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 3px solid rgba(255,255,255,0.3);
+      border-radius: 50%;
+      border-top-color: white;
+      animation: spin 1s ease-in-out infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .error {
+      background: rgba(255, 107, 107, 0.3);
+      color: #c33;
+      padding: 1rem;
+      border-radius: 10px;
+      margin-bottom: 1rem;
+      border-left: 4px solid #c33;
+    }
+
+    .card.glass {
+      padding: 1.5rem;
+      transition: all 0.3s ease, background 0.5s ease, color 0.5s ease;
+    }
+
+    .card.glass:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+    }
+
+    .card h3 {
+      color: #764ba2;
+      margin-bottom: 1rem;
+      font-size: 1.3rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: color 0.5s ease;
+    }
+
+    .three-column-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .card ul {
+      list-style: none;
+    }
+
+    .card ul li {
+      padding: 0.75rem;
+      background: rgba(248, 249, 250, 0.5);
+      margin-bottom: 0.5rem;
+      border-radius: 8px;
+      border-left: 3px solid #667eea;
+      transition: all 0.3s ease;
+    }
+
+    .card ul li:hover {
+      background: rgba(233, 236, 239, 0.7);
+      transform: translateX(5px);
+    }
+
+    .compare {
+      background: rgba(248, 249, 250, 0.5);
+      padding: 1rem;
+      border-radius: 10px;
+      margin-top: 1rem;
+    }
+
+    .compare p {
+      margin-bottom: 0.75rem;
+      font-weight: 600;
+      color: #667eea;
+    }
+
+    .fineprint {
+      text-align: center;
+      font-size: 0.9rem;
+      padding: 1rem;
+      background: rgba(255,255,255,0.3);
+      border-radius: 10px;
+      margin-top: 2rem;
+      color: #000;
+      backdrop-filter: blur(10px);
+      transition: background 0.5s ease, color 0.5s ease;
+    }
+
+    /* Air Quality Alerts */
+    .air-quality-alert {
+      backdrop-filter: blur(12px) saturate(180%);
+      -webkit-backdrop-filter: blur(12px) saturate(180%);
+      border-radius: 20px;
+      padding: 1.5rem 2rem;
+      margin-bottom: 2rem;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+      border-left: 4px solid;
+      position: relative;
+      transition: background 0.5s ease, color 0.5s ease, border-color 0.5s ease;
+    }
+
+    .aqi-good {
+      background: rgba(139, 195, 74, 0.25);
+      border-left-color: #8bc34a;
+      color: #000;
+    }
+
+    .aqi-moderate {
+      background: rgba(255, 235, 59, 0.25);
+      border-left-color: #ffeb3b;
+      color: #000;
+    }
+
+    .aqi-unhealthy-sensitive {
+      background: rgba(255, 152, 0, 0.25);
+      border-left-color: #ff9800;
+      color: #000;
+    }
+
+    .aqi-unhealthy, .aqi-very-unhealthy {
+      background: rgba(244, 67, 54, 0.25);
+      border-left-color: #f44336;
+      color: #000;
+    }
+
+    /* CHANGE 4: Larger, cleaner AQI text */
+    .air-quality-alert h3 {
+      margin-bottom: 1rem;
+      font-size: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-weight: 700;
+    }
+
+    .aqi-points {
+      list-style: none;
+      margin-top: 1rem;
+    }
+
+    .aqi-points li {
+      padding: 0.5rem 0;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.5rem;
+      font-size: 1.1rem;
+      line-height: 1.6;
+    }
+
+    .more-btn {
+      position: absolute;
+      top: 1.5rem;
+      right: 1.5rem;
+      background: rgba(102, 126, 234, 0.8);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 0.5rem 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .more-btn:hover {
+      background: rgba(102, 126, 234, 1);
+      transform: translateY(-2px);
+    }
+
+    .open-checklist-btn {
+      background: #4caf50;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 0.75rem 1.5rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 1rem;
+      width: 100%;
+      transition: all 0.2s ease;
+    }
+
+    .open-checklist-btn:hover {
+      background: #45a049;
+      transform: translateY(-2px);
+    }
+
+    /* Checklist Page */
+    .checklist-item {
+      padding: 1rem;
+      background: rgba(255, 255, 255, 0.5);
+      margin-bottom: 0.75rem;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .checklist-item:hover {
+      background: rgba(255, 255, 255, 0.7);
+      transform: translateX(5px);
+    }
+
+    .checkbox {
+      width: 30px;
+      height: 30px;
+      border: 2px solid #667eea;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      flex-shrink: 0;
+    }
+
+    .checkbox.checked {
+      background: white;
+    }
+
+    /* AQI Details Page */
+    .aqi-bar-container {
+      margin: 2rem 0;
+      padding: 1.5rem;
+      background: rgba(255, 255, 255, 0.4);
+      border-radius: 15px;
+      transition: background 0.5s ease;
+    }
+
+    /* CHANGE 5: Keep visual bar but our indicator uses levels 1–5 */
+    .aqi-bar {
+      height: 20px;
+      border-radius: 10px;
+      background: linear-gradient(to right, 
+        #8bc34a 0%, 
+        #8bc34a 16.67%, 
+        #ffeb3b 16.67%, 
+        #ffeb3b 33.33%, 
+        #ff9800 33.33%, 
+        #ff9800 50%, 
+        #f44336 50%, 
+        #f44336 66.67%, 
+        #9c27b0 66.67%, 
+        #9c27b0 100%);
+      position: relative;
+      margin: 1rem 0;
+    }
+
+    .aqi-indicator {
+      position: absolute;
+      top: -5px;
+      width: 30px;
+      height: 30px;
+      background: white;
+      border: 3px solid #333;
+      border-radius: 50%;
+      transform: translateX(-50%);
+      transition: left 0.4s ease;
+    }
+
+    .aqi-value-display {
+      font-size: 2rem;
+      font-weight: 700;
+      text-align: center;
+      margin: 1rem 0;
+    }
+
+    .pollutant-details {
+      margin-top: 2rem;
+    }
+
+    .pollutant-item {
+      padding: 1rem;
+      background: rgba(255, 255, 255, 0.3);
+      margin-bottom: 0.75rem;
+      border-radius: 10px;
+      border-left: 4px solid #ff6b6b;
+      transition: background 0.5s ease;
+    }
+
+    @media (max-width: 1200px) {
+      .three-column-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .meta-section {
+        flex-direction: column;
+        gap: 1rem;
+      }
+    }
+
+    /* --- DARK MODE --- */
+    body.dark-mode {
+      background: url('bg3.png') center/cover no-repeat fixed;
+      color: #fff;
+    }
+
+    body.dark-mode .glass,
+    body.dark-mode .combined-summary-box,
+    body.dark-mode .card,
+    body.dark-mode .fineprint {
+      background: rgba(0, 0, 0, 0.4);
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    body.dark-mode label { color: #b794f6; } /* CHANGE 7: readable purple */
+
+    /* Brighten purple titles in dark mode */
+    body.dark-mode h3,
+    body.dark-mode label,
+    body.dark-mode .city-header,
+    body.dark-mode .card h3 {
+      color: #d6bfff !important; /* soft lavender-white for visibility */
+}
+
+/* Fix purple text & summary table visibility in dark mode */
+body.dark-mode .meta-section span strong {
+  color: #d6bfff !important; /* light lavender for Umbrella/Temperature/Air Quality */
+}
+
+body.dark-mode .meta-section span {
+  color: #ffffff; /* make the rest of the text white */
+}
+
+body.dark-mode table,
+body.dark-mode th,
+body.dark-mode td {
+  color: #ffffff !important; /* make summary table text white */
+  background-color: rgba(0, 0, 0, 0.2); /* subtle dark backdrop for contrast */
+}
+
+body.dark-mode thead {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+/* Make checklist boxes clearly visible in dark mode */
+body.dark-mode .checkbox {
+  border-color: #d6bfff; /* lavender border for better visibility */
+  background: rgba(255, 255, 255, 0.1); /* soft translucent background */
+}
+
+body.dark-mode .checkbox.checked {
+  background: #d6bfff; /* bright lavender when checked */
+  color: #000; /* black checkmark for contrast */
+}
+
+/* Make the TravelBud logo text white in dark mode */
+body.dark-mode .logo span {
+  color: #ffffff !important;
+}
+
+/* Make checklist cards darker in dark mode for better contrast */
+body.dark-mode .checklist-item {
+  background: rgba(0, 0, 0, 0.4);   /* translucent dark */
+  color: #ffffff;                   /* keep text white */
+  border-left-color: #d6bfff;       /* lavender accent */
+}
+
+/* --- Dark Mode Deep Styling for Packing Checklist & Day Comparison --- */
+
+/* Darken the entire card background */
+body.dark-mode .card.glass,
+body.dark-mode .compare,
+body.dark-mode .checklist-item {
+  background: rgba(0, 0, 0, 0.5) !important;
+  color: #ffffff !important;
+  border-left-color: #d6bfff !important;
+}
+
+/* Make inner boxes inside Packing Checklist & Day Comparison dark too */
+body.dark-mode .card ul li,
+body.dark-mode .compare ul li {
+  background: rgba(0, 0, 0, 0.4) !important;
+  color: #ffffff !important;
+  border-left: 3px solid #d6bfff !important;
+}
+
+/* When hovered, give them a subtle glow */
+body.dark-mode .card ul li:hover,
+body.dark-mode .compare ul li:hover,
+body.dark-mode .checklist-item:hover {
+  background: rgba(255, 255, 255, 0.1) !important;
+  transform: translateX(5px);
+}
+
+/* Checkbox box colour and checkmark visibility */
+body.dark-mode .checkbox {
+  border-color: #d6bfff;
+  background: rgba(0, 0, 0, 0.6);
+}
+body.dark-mode .checkbox.checked {
+  background: #d6bfff;
+  color: #000;
+}
+
+/* Dropdown in Day Comparison */
+body.dark-mode select {
+  background: rgba(0, 0, 0, 0.6);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+/* Make section headers visible */
+body.dark-mode .card h3,
+body.dark-mode .card label,
+body.dark-mode .compare p {
+  color: #d6bfff !important;
+}
+
+
+
+    body.dark-mode nav {
+      background: rgba(0, 0, 0, 0.25);
+    }
+
+    body.dark-mode input,
+    body.dark-mode select {
+      background: rgba(0,0,0,0.6);
+      color: #fff;
+      border-color: rgba(255,255,255,0.2);
+    }
+
+    /* Keep AQI colors in dark mode (no override/inversion) */
+    body.dark-mode .air-quality-alert { color: #fff; }
+    body.dark-mode .aqi-good { background: rgba(139, 195, 74, 0.25); border-left-color: #8bc34a; }
+    body.dark-mode .aqi-moderate { background: rgba(255, 235, 59, 0.25); border-left-color: #ffeb3b; }
+    body.dark-mode .aqi-unhealthy-sensitive { background: rgba(255, 152, 0, 0.25); border-left-color: #ff9800; }
+    body.dark-mode .aqi-unhealthy, body.dark-mode .aqi-very-unhealthy { background: rgba(244, 67, 54, 0.25); border-left-color: #f44336; }
+
+    /* Keep badge colors in dark mode */
+    body.dark-mode .badge.cold { background: #2196f3; }
+    body.dark-mode .badge.mild { background: orange; }
+    body.dark-mode .badge.hot { background: rgb(255, 47, 0); }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <nav>
+      <div class="logo">
+        <img src="https://cdn-icons-png.flaticon.com/512/201/201623.png" alt="logo" />
+        <span>TravelBud</span>
+      </div>
+      <div class="nav-buttons">
+        <button class="home-btn" @click="currentView = 'main'">🏠</button>
+        <button @click="currentView = 'favorites'">
+          <span style="font-size: 1.2rem;">🤍</span> Favourites
+        </button>
+        <button @click="currentView = 'recents'">
+          <span style="font-size: 1.2rem;">🕐</span> Recents
+        </button>
+        <!-- DARK MODE TOGGLE (unchanged UI, just works better now) -->
+        <button @click="toggleDarkMode" title="Toggle Dark Mode">🌙</button>
+      </div>
+    </nav>
+
+    <!-- MAIN PAGE -->
+    <div v-if="currentView === 'main'" class="container main-page">
+      <form class="glass" @submit.prevent="fetchTrip">
+        <label>🌍 Destination City</label>
+        <input v-model.trim="city" placeholder="e.g., Paris, Tokyo, New York" required />
+        <button class="submit-btn" :disabled="loading">
+          <span v-if="loading" class="loading-spinner"></span>
+          <span v-else>Get 3-Day Forecast & Packing List</span>
+        </button>
+        <button v-if="trip && city" type="button" class="submit-btn add-favorite-btn" @click="addToFavorites">
+          {{ isCityInFavorites(trip.city, trip.country) ? '✓ Added to Favourites' : '🤍 Add to Favourites' }}
+        </button>
+      </form>
+
+      <p class="error" v-if="error">❌ {{ error }}</p>
+
+      <section v-if="trip">
+        <!-- CHANGE 2: Remove comma when no country -->
+        <h2 class="city-header">📍 {{ trip.city }}<span v-if="trip.country">, {{ trip.country }}</span></h2>
+
+        <div class="combined-summary-box">
+          <div class="meta-section">
+            <span><strong>☔ Umbrella:</strong> {{ trip.umbrella ? 'Yes, bring one!' : 'Not needed' }}</span>
+            <span><strong>🌡️ Temperature:</strong> {{ trip.tempCategory3d.join(', ') }}</span>
+            <span><strong>💨 Air Quality:</strong> {{ trip.airQuality.aqiLabel }} ({{ trip.airQuality.aqiLevel }})</span>
+          </div>
+
+          <div class="weather-summary-section">
+            <h3>📅 3-Day Weather Summary</h3>
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Avg Temp (°C)</th>
+                  <th>Max Wind (m/s)</th>
+                  <th>Rain (mm)</th>
+                  <th>Category</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="d in trip.days" :key="d.date">
+                  <td>{{ d.date }}</td>
+                  <td>{{ d.avgTempC }}°</td>
+                  <td>{{ d.maxWindMs }}</td>
+                  <td>{{ d.totalRainMm }}</td>
+                  <td><span :class="['badge', (d.packBand || '').toLowerCase()]">{{ d.packBand }}</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="three-column-grid">
+          <div class="card glass">
+            <h3>📦 Packing Checklist</h3>
+            <ul>
+              <li v-for="item in trip.packingChecklist" :key="item">{{ item }}</li>
+            </ul>
+            <button class="open-checklist-btn" @click="openChecklist">✓ OPEN</button>
+          </div>
+
+          <!-- CHANGE 4: better formatting + keep colors in both modes -->
+          <div :class="['air-quality-alert', getAqiClass(trip.airQuality.aqiLevel)]">
+            <button class="more-btn" @click="openAqiDetails">MORE</button>
+            <h3>💨 AIR QUALITY</h3>
+            <ul class="aqi-points">
+              <li>
+                <span v-if="trip.airQuality.aqiLevel === 1">✅</span>
+                <span v-else>⚠️</span>
+                <span>
+                  Air quality is <strong>{{ trip.airQuality.aqiLabel }}</strong>
+                  (Level {{ trip.airQuality.aqiLevel }})
+                </span>
+              </li>
+              <li>
+                <span v-if="trip.airQuality.aqiLevel === 1">😊</span>
+                <span v-else-if="trip.airQuality.aqiLevel === 2">😐</span>
+                <span v-else>😷</span>
+                <span><strong>Precautions:</strong>&nbsp;
+                  <span v-if="trip.airQuality.aqiLevel === 1">None</span>
+                  <span v-else-if="trip.airQuality.aqiLevel === 2">Sensitive individuals: reduce prolonged outdoor exertion</span>
+                  <span v-else-if="trip.airQuality.aqiLevel === 3">Sensitive groups: limit outdoor time; consider masks</span>
+                  <span v-else>Avoid prolonged outdoor activity; masks and indoor ventilation recommended</span>
+                </span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="card glass">
+            <h3>🔍 Day Comparison</h3>
+            <label>Select a day to view specific advice</label>
+            <select v-model="compareKey">
+              <option v-for="d in trip.days" :key="d.date" :value="d.date">{{ d.date }}</option>
+            </select>
+            <div v-if="compareDay" class="compare">
+              <p>📋 Advice for {{ compareDay.date }}</p>
+              <ul>
+                <li>🌡️ Temperature band: {{ compareDay.packBand }}</li>
+                <li v-if="compareDay.totalRainMm > 0">☔ Bring umbrella and waterproof clothing</li>
+                <li v-else>☀️ No rain expected</li>
+                <li v-if="compareDay.maxWindMs >= 8">💨 Windy - add windproof layer</li>
+                <li v-if="compareDay.maxTempC >= 18">🧴 Use sunscreen outdoors</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <p class="fineprint" v-if="fromCache">⚡ Loaded from cache to save API usage</p>
+      </section>
+    </div>
+
+    <!-- CHECKLIST PAGE -->
+    <div v-if="currentView === 'checklist'" class="container">
+      <div class="glass">
+        <h2>✓ Packing Checklist for {{ trip.city }}</h2>
+        <p style="margin-bottom: 1.5rem; opacity: 0.8;">Click items to mark as packed</p>
+        
+        <div v-for="item in trip.packingChecklist" :key="item" 
+             class="checklist-item" 
+             @click="toggleChecklistItem(item)">
+          <div :class="['checkbox', { checked: isItemChecked(item) }]">
+            <span v-if="isItemChecked(item)">✅</span>
+          </div>
+          <span>{{ item }}</span>
+        </div>
+
+        <button class="submit-btn" style="margin-top: 2rem;" @click="currentView = 'main'">
+          ← Back to Details
+        </button>
+      </div>
+    </div>
+
+    <!-- AQI DETAILS PAGE -->
+    <!-- CHANGE 5: Use same color class as small alert + discrete level positions 1–5 -->
+    <div v-if="currentView === 'aqiDetails'" class="container">
+      <div class="glass" :class="getAqiClass(trip.airQuality.aqiLevel)">
+        <h2>💨 Air Quality Details for {{ trip.city }}</h2>
+        
+        <div class="aqi-bar-container">
+          <div class="aqi-value-display">Level {{ trip.airQuality.aqiLevel }} - {{ trip.airQuality.aqiLabel }}</div>
+          <div class="aqi-bar">
+            <div class="aqi-indicator" :style="{ left: getAqiPosition() + '%' }"></div>
+          </div>
+          <!-- Show discrete markers 1–5 like OpenWeather levels -->
+          <div style="display: flex; justify-content: space-between; font-size: 0.95rem; margin-top: 0.5rem;">
+            <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span>
+          </div>
+        </div>
+
+        <div class="pollutant-details" v-if="trip.airQuality.elevatedPollutants.length">
+          <h3 style="margin-bottom: 1rem;">Elevated Pollutants</h3>
+          <div v-for="p in trip.airQuality.elevatedPollutants" :key="p.pollutant" class="pollutant-item">
+            <strong>{{ p.pollutant }}</strong> at {{ p.measured }} µg/m³
+            <br>
+            <span style="font-size: 0.9rem; opacity: 0.9;">
+              ≈ {{ p.multiple }}× above good baseline ({{ p.baseline }} µg/m³)
+            </span>
+            <br>
+            <span style="font-size: 0.9rem; margin-top: 0.5rem; display: block;">
+              ⚠️ {{ p.risk }}
+            </span>
+          </div>
+        </div>
+        <div v-else>
+          <p style="text-align: center; padding: 2rem; font-size: 1.1rem;">
+            ✅ All pollutants are at good levels. No elevated pollutants detected.
+          </p>
+        </div>
+
+        <button class="submit-btn" style="margin-top: 2rem;" @click="currentView = 'main'">
+          ← Back to Details
+        </button>
+      </div>
+    </div>
+
+    <!-- FAVORITES PAGE -->
+    <div v-if="currentView === 'favorites'" class="container favorites-page">
+      <div class="glass">
+        <h2>🤍 Your Favourite Cities</h2>
+        <p v-if="!favoriteCities.length" style="text-align: center; opacity: 0.7;">No favourite cities yet. Add some from the main page!</p>
+        
+        <!-- CHANGE 1 & 3: use city+country as unique key; badge under temp -->
+        <div
+          v-for="fav in favoriteCities"
+          :key="favoriteKey(fav.city, fav.country)"
+          class="weather-card"
+          @click="viewFavoriteDetails(fav)"
+        >
+          <button class="remove-btn" @click.stop="removeFavorite(fav.city, fav.country)">×</button>
+          <div class="weather-card-left">
+            <div class="weather-card-city">
+              {{ fav.city }}<span v-if="fav.country">, {{ fav.country }}</span>
+            </div>
+            <div class="weather-card-date">{{ getCurrentDate() }}</div>
+            <div class="weather-card-condition">
+              <span v-if="fav.umbrella">☔</span>
+              <span v-else>☀️</span>
+              <span>{{ fav.umbrella ? 'Rainy' : 'Sunny' }}</span>
+            </div>
+          </div>
+          <div class="weather-card-right">
+            <div class="weather-card-temp">{{ fav.avgTemp }}°</div>
+            <div class="weather-card-badge">
+              <span :class="['badge', (fav.category || 'Mild').toLowerCase()]">{{ fav.category }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RECENTS PAGE -->
+    <div v-if="currentView === 'recents'" class="container recents-page">
+      <div class="glass">
+        <h2>🕐 Recent Searches</h2>
+        <p v-if="!recentSearches.length" style="text-align: center; opacity: 0.7;">No recent searches yet. Search for a city to get started!</p>
+        
+        <!-- CHANGE 3: badge under temp + city without stray comma -->
+        <div
+          v-for="recent in recentSearches"
+          :key="recent.city + '|' + (recent.country || '') + '|' + recent.timestamp"
+          class="weather-card"
+          @click="viewRecentDetails(recent)"
+        >
+          <div class="weather-card-left">
+            <div class="weather-card-city">
+              {{ recent.city }}<span v-if="recent.country">, {{ recent.country }}</span>
+            </div>
+            <div class="weather-card-date">{{ formatDate(recent.timestamp) }}</div>
+            <div class="weather-card-condition">
+              <span v-if="recent.umbrella">☔</span>
+              <span v-else>☀️</span>
+              <span>{{ recent.umbrella ? 'Rainy' : 'Sunny' }}</span>
+            </div>
+          </div>
+          <div class="weather-card-right">
+            <div class="weather-card-temp">{{ recent.avgTemp }}°</div>
+            <div class="weather-card-badge">
+              <span :class="['badge', (recent.category || 'Mild').toLowerCase()]">{{ recent.category }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const { createApp } = Vue;
+    createApp({
+      data() {
+        return {
+          currentView: 'main',
+          city: '',
+          loading: false,
+          error: '',
+          trip: null,
+          fromCache: false,
+          compareKey: '',
+          favoriteCities: JSON.parse(localStorage.getItem('favoriteCities') || '[]'),
+          recentSearches: JSON.parse(localStorage.getItem('recentSearches') || '[]'),
+          checkedItems: JSON.parse(localStorage.getItem('checkedItems') || '{}')
+        }
+      },
+      computed: {
+        compareDay() {
+          if (!this.trip) return null;
+          return this.trip.days.find(d => d.date === this.compareKey);
+        }
+      },
+      methods: {
+        async fetchTrip() {
+          try {
+            this.loading = true;
+            this.error = '';
+            this.trip = null;
+            this.fromCache = false;
+            const resp = await fetch(`/api/trip?city=${encodeURIComponent(this.city)}`);
+            const data = await resp.json();
+            if (!resp.ok) throw new Error(data.error || 'Request failed');
+            this.trip = data;
+            this.fromCache = !!data.fromCache;
+            this.compareKey = data.days?.[0]?.date || '';
+            
+            this.addToRecents();
+          } catch (e) {
+            this.error = e.message;
+          } finally {
+            this.loading = false;
+          }
+        },
+        getAqiClass(aqiLevel) {
+          if (aqiLevel === 1) return 'aqi-good';
+          if (aqiLevel === 2) return 'aqi-moderate';
+          if (aqiLevel === 3) return 'aqi-unhealthy-sensitive';
+          if (aqiLevel >= 4) return 'aqi-unhealthy';
+          return 'aqi-good';
+        },
+        /* CHANGE 5: Use discrete 1–5 levels for indicator position */
+        getAqiPosition() {
+          const lvl = (this.trip?.airQuality?.aqiLevel) || 1; // 1..5
+          const pos = ((lvl - 1) / 4) * 100;
+          return Math.max(0, Math.min(100, pos));
+        },
+        openChecklist() {
+          this.currentView = 'checklist';
+        },
+        openAqiDetails() {
+          this.currentView = 'aqiDetails';
+        },
+        toggleChecklistItem(item) {
+          const key = `${this.trip.city}_${item}`;
+          if (this.checkedItems[key]) {
+            delete this.checkedItems[key];
+          } else {
+            this.checkedItems[key] = true;
+          }
+          localStorage.setItem('checkedItems', JSON.stringify(this.checkedItems));
+        },
+        isItemChecked(item) {
+          const key = `${this.trip.city}_${item}`;
+          return !!this.checkedItems[key];
+        },
+        addToRecents() {
+          if (!this.trip) return;
+
+          const avgTemp = this.trip.days.length 
+            ? Math.round(this.trip.days.reduce((sum, d) => sum + d.avgTempC, 0) / this.trip.days.length)
+            : 0;
+          
+          const category = this.trip.tempCategory3d[0] || 'Mild';
+
+          const recentItem = {
+            city: this.trip.city,
+            country: this.trip.country,
+            umbrella: this.trip.umbrella,
+            avgTemp: avgTemp,
+            category: category,
+            timestamp: Date.now(),
+            fullData: this.trip
+          };
+
+          /* Keep only one per city+country in recents */
+          this.recentSearches = this.recentSearches.filter(r => !(r.city.toLowerCase() === this.trip.city.toLowerCase() && (r.country || '').toLowerCase() === (this.trip.country || '').toLowerCase()));
+          this.recentSearches.unshift(recentItem);
+          
+          if (this.recentSearches.length > 5) {
+            this.recentSearches = this.recentSearches.slice(0, 5);
+          }
+          
+          localStorage.setItem('recentSearches', JSON.stringify(this.recentSearches));
+        },
+        /* CHANGE 1: Use city+country as unique favorite key */
+        favoriteKey(city, country) {
+          return `${(city || '').toLowerCase()}|${(country || '').toLowerCase()}`;
+        },
+        addToFavorites() {
+          if (!this.trip) return;
+          const key = this.favoriteKey(this.trip.city, this.trip.country);
+          if (this.isCityInFavorites(this.trip.city, this.trip.country)) return;
+
+          const avgTemp = this.trip.days.length 
+            ? Math.round(this.trip.days.reduce((sum, d) => sum + d.avgTempC, 0) / this.trip.days.length)
+            : 0;
+          
+          const category = this.trip.tempCategory3d[0] || 'Mild';
+
+          this.favoriteCities.push({
+            city: this.trip.city,
+            country: this.trip.country,
+            umbrella: this.trip.umbrella,
+            avgTemp: avgTemp,
+            category: category,
+            fullData: this.trip,
+            key
+          });
+          
+          localStorage.setItem('favoriteCities', JSON.stringify(this.favoriteCities));
+        },
+        isCityInFavorites(cityName, countryName) {
+          const key = this.favoriteKey(cityName, countryName);
+          return this.favoriteCities.some(f => this.favoriteKey(f.city, f.country) === key);
+        },
+        removeFavorite(cityName, countryName) {
+          const key = this.favoriteKey(cityName, countryName);
+          this.favoriteCities = this.favoriteCities.filter(f => this.favoriteKey(f.city, f.country) !== key);
+          localStorage.setItem('favoriteCities', JSON.stringify(this.favoriteCities));
+        },
+        
+       viewFavoriteDetails(fav) {
+  this.city = fav.city;
+  this.trip = fav.fullData; // Use the stored data directly - it's already Dublin, IE!
+  this.currentView = 'main';
+  this.compareKey = fav.fullData.days?.[0]?.date || '';
+  this.fromCache = true; // Optional: indicate it's from storage
+},
+
+viewRecentDetails(recent) {
+  this.city = recent.city;
+  this.trip = recent.fullData; // Use the stored data directly
+  this.currentView = 'main';
+  this.compareKey = recent.fullData.days?.[0]?.date || '';
+  this.fromCache = true; // Optional: indicate it's from storage
+},
+        getCurrentDate() {
+          const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+          const now = new Date();
+          return `${now.getDate()} ${months[now.getMonth()]}, ${now.getFullYear()}`;
+        },
+        formatDate(timestamp) {
+          const date = new Date(timestamp);
+          const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+          return `${date.getDate()} ${months[date.getMonth()]}, ${date.getFullYear()}`;
+        },
+
+        /* CHANGE 7: dark mode smoother + readable purple + preserved AQI colors */
+        toggleDarkMode() {
+          document.body.classList.toggle('dark-mode');
+        }
+      }
+    }).mount('#app');
+  </script>
+</body>
+</html>
